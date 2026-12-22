@@ -1,6 +1,8 @@
 <?php  
 require  __DIR__ . "/includes/header.php"
+require_once "config.php"
 ?>
+
 <body class="min-h-screen bg-[#f6f8f5] font-['DM_Sans'] text-slate-800">
     <!-- Application -->
     <div class="min-h-screen">
