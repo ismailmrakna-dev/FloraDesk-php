@@ -48,22 +48,27 @@ const state = {
     view:"grid"
 }
 ajoutePlant(data)
-const weatherdy = loadVille();
 
-if (!weatherdy) {
-  try {
-   const  weatherday = await getWeather("Safi");
-    if (weatherday) {
-        renderWeather(weatherday);
+const weatherData = loadVille();
+
+if (weatherData) {
+    renderWeather(weatherData);
+} else {
+    try {
+        const weather = await getWeather("Safi");
+
+        if (weather) {
+            renderWeather(weather);
+        }
+    } catch (error) {
+        gestionEtat(
+            message,
+            `Failed to load default weather: ${error.message}`,
+            "error"
+        );
     }
-  } catch (error) {
-    gestionEtat(message,`"Failed to load default weather:", ${error}`,"error")
-  }
 }
-if (weatherdy) {
-        renderWeather(weatherdy);
 
-    }
 
 async function searchWeather() {
     const city = cityInput.value.trim();

@@ -1,15 +1,6 @@
-<!DOCTYPE html>
-<html lang="fr">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Gestion de Pépinière des Plantes & Météo Agricole">
-    <link rel="stylesheet" href="./css/output.css">
-    <link rel="icon" href="./assets/icons/icon-argi.jpg" type="image/jpeg">
-    <title>FloraDesk | Gestion de Plantes</title>
-</head>
-
+<?php  
+require  __DIR__ . "/includes/header.php"
+?>
 <body class="min-h-screen bg-[#f6f8f5] font-['DM_Sans'] text-slate-800">
     <!-- Application -->
     <div class="min-h-screen">
@@ -844,7 +835,7 @@
                    transition-all duration-200
                    hover:rotate-90 hover:bg-red-50
                    hover:text-red-500">
-                            &times;
+    
                         </button>
 
                         <!-- Plant Image -->
@@ -1394,10 +1385,9 @@
             </section>
 
             <!-- Footer -->
-            <footer class="flex flex-col justify-between gap-2 pb-4 text-xs text-slate-400 sm:flex-row sm:items-center">
-                <p>© 2026 FloraDesk. Nursery management made simple.</p>
-                <p>Designed with care <span class="text-emerald-700">🌱</span></p>
-            </footer>
+            <?php  
+              require __Dir__ . "/includes/footer.php"
+            ?>
 
     </div>
     </main>
