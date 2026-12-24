@@ -1,6 +1,6 @@
 <?php 
    declare(strict_types=1);
-function  getAllPersonnes(PDO $pdo): array 
+function  getAllPlants(PDO $pdo): array 
 {
     $sql='SELECT p.id, p.nom, p.prix_vente, p.stock, p.seuil_alerte, c.nom AS "catrgorie"
           FROM plante p
@@ -57,5 +57,19 @@ function deletePersonne(PDO $pdo, int $id): bool
     $sql = 'DELETE FROM plante WHERE id = :id';
     $stmt = $pdo->prepare($sql);
     return $stmt->execute(['id' => $id]);
+}
+function emailExists(PDO $pdo, string $email, ?int $excludeId = null): bool
+{
+    $sql = 'SELECT COUNT(*) FROM  WHERE email = :';
+    $params = ['email' => $email];
+
+    if ($excludeId !== null) {
+        $sql .= ' AND id != :id';
+        $params['id'] = $excludeId;
+    }
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    return (int) $stmt->fetchColumn() > 0;
 }
 
