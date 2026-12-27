@@ -1,21 +1,26 @@
 <?php 
-   declare(strict_types=1);
-function  getAllPlants(PDO $pdo): array 
+function getAllPlants(PDO $pdo): array
 {
-    $sql='SELECT p.id, p.nom, p.prix_vente, p.stock, p.seuil_alerte, c.nom AS "catrgorie"
-          FROM plante p
-          INNER JOIN categorie c
-          ON c.id_categorie= p.id_categorie';
-    $stmt =$pdo -> query($sql);    
-    return $stmt->fetchAll();
+    $sql = 'SELECT
+                p.id_plante,
+                p.nom,
+                p.prix_vente,
+                p.stock,
+                p.seuil_alerte,
+                c.nom AS categorie
+            FROM plante p
+            INNER JOIN categorie c
+                ON c.id_categorie = p.id_categorie';
+
+    return $pdo->query($sql)->fetchAll();
 }
 function getPlantById(PDO $pdo, int $id): ?array
 {
-    $sql = 'SELECT p.id, p.nom, p.prix_vente, p.stock, p.seuil_alerte, c.nom AS "catrgorie"
+    $sql = 'SELECT p.id_plante, p.nom, p.prix_vente, p.stock, p.seuil_alerte, c.id_categorie, c.nom AS "catrgorie"
           FROM plante p
           INNER JOIN categorie c
           ON c.id_categorie= p.id_categorie
-          WHERE id = :id';
+          WHERE id_plante = :id';
     $stmt = $pdo->prepare($sql);
     $stmt->execute(['id' => $id]);
     $row = $stmt->fetch();
@@ -38,12 +43,11 @@ function createPlant(PDO $pdo,string $nom, int $prixVente, int $stock, int $seui
 	
 function updatePlant(PDO $pdo,int $id, string $nom, int $prixVente, int $stock, int $seuilAlerte, int $idCategorie)	: bool 
 {
-    $sql='UPDATE   nom, prix_vente, stock, seuil_alerte, id_categorie
-          SET   nom=:nom, prix_vente=prixVente, stock=stock, seuil_alerte=seuilAlerte, id_categorie=idCategorie 
-            FROM plante
-            WHERE id = :id';
+    $sql='UPDATE  plante
+          SET   nom=:nom, prix_vente=:prixVente, stock=:stock, seuil_alerte=:seuilAlerte, id_categorie=:idCategorie 
+            WHERE id_plante = :id';
     $stmt =$pdo -> prepare($sql);   
-    $stmt->execute([
+    return $stmt->execute([
         'id'    =>   $id,
         'nom'   => $nom,
         'prixVente'   => $prixVente,
@@ -52,24 +56,26 @@ function updatePlant(PDO $pdo,int $id, string $nom, int $prixVente, int $stock, 
         'idCategorie' => $idCategorie,
     ]);
 }	
-function deletePersonne(PDO $pdo, int $id): bool
+function deletePlant(PDO $pdo, int $id): bool
 {
-    $sql = 'DELETE FROM plante WHERE id = :id';
+    $sql = 'DELETE FROM plante WHERE id_plante = :id';
+
     $stmt = $pdo->prepare($sql);
+
     return $stmt->execute(['id' => $id]);
 }
-function emailExists(PDO $pdo, string $email, ?int $excludeId = null): bool
-{
-    $sql = 'SELECT COUNT(*) FROM  WHERE email = :';
-    $params = ['email' => $email];
+// function emailExists(PDO $pdo, string $email, ?int $excludeId = null): bool
+// {
+//     $sql = 'SELECT COUNT(*) FROM  WHERE email = :';
+//     $params = ['email' => $email];
 
-    if ($excludeId !== null) {
-        $sql .= ' AND id != :id';
-        $params['id'] = $excludeId;
-    }
+//     if ($excludeId !== null) {
+//         $sql .= ' AND id != :id';
+//         $params['id'] = $excludeId;
+//     }
 
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute($params);
-    return (int) $stmt->fetchColumn() > 0;
-}
+//     $stmt = $pdo->prepare($sql);
+//     $stmt->execute($params);
+//     return (int) $stmt->fetchColumn() > 0;
+// }
 
