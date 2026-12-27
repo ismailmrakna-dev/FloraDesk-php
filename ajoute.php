@@ -1,15 +1,58 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
-declare(strict_types=1);
-require_once "config.php";
-require "categorieData.php";
-require "plantsData.php";
+require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/src/categorieData.php';
+require_once __DIR__ . '/src/plantsData.php';
+require_once __DIR__ . '/src/validation.php';
 
+$categories = getAllCategories($pdo);
+
+$errors = [];
+
+$valeurs = [
+    'nom' => '',
+    'prixVente' => '',
+    'stock' => '',
+    'seuilAlerte' => '0',
+    'idCategorie' => '',
+];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $valeurs = [
+        'nom' => trim($_POST['nom'] ?? ''),
+        'prixVente' => trim($_POST['prixVente'] ?? ''),
+        'stock' => trim($_POST['stock'] ?? ''),
+        'seuilAlerte' => trim($_POST['seuilAlerte'] ?? '0'),
+        'idCategorie' => trim($_POST['idCategorie'] ?? ''),
+    ];
+
+    $errors = validerPlant($valeurs, $pdo);
+
+    if (empty($errors)) {
+
+        createPlant(
+            $pdo,
+            $valeurs['nom'],
+            (float)$valeurs['prixVente'],
+            (int)$valeurs['stock'],
+            (int)$valeurs['seuilAlerte'],
+            (int)$valeurs['idCategorie']
+        );
+
+        $_SESSION['message'] = 'La plante a été ajoutée avec succès.';
+        $_SESSION['message_type'] = 'success';
+
+        header('Location: index.php');
+        exit;
+    }
+}
+require_once __DIR__ . '/includes/header.php';
 ?>
 
-<?php
-require  __DIR__ . "/includes/header.php";
-?>
 
 
 <!-- Add plant form -->
@@ -24,8 +67,18 @@ require  __DIR__ . "/includes/header.php";
                         Enter the plant details to add it to your inventory.
                     </p>
                 </div>
+                <?php if (!empty($errors)): ?>
+    <div class="error-list">
+        <strong>Veuillez corriger les erreurs suivantes :</strong>
+        <ul>
+            <?php foreach ($errors as $err): ?>
+                <li><?= htmlspecialchars($err) ?></li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+<?php endif; ?>
 
-                <form class="space-y-5 p-5 sm:p-6">
+                <form method='POST' action='ajoute.php' class="space-y-5 p-5 sm:p-6">
 
                     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
@@ -35,28 +88,7 @@ require  __DIR__ . "/includes/header.php";
                             <label for="plant-name" class="mb-2 block text-sm font-semibold text-slate-700">
                                 Plant name <span class="text-rose-500">*</span>
                             </label>
-                            <input id="plant-name" name="plantName" type="text" placeholder="e.g. Monstera Deliciosa"
-                                class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10">
-                        </div>
-
-                        <!-- Scientific name -->
-                        <div>
-                            <p class="error-message"></p>
-                            <label for="scientific-name" class="mb-2 block text-sm font-semibold text-slate-700">
-                                Scientific name
-                            </label>
-                            <input id="scientific-name" name="scientificName" type="text"
-                                placeholder="e.g. Monstera deliciosa"
-                                class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10">
-                        </div>
-                        <!-- image-->
-                        <div>
-                            <p class="error-message"></p>
-                            <label for="img-plant" class="mb-2 block text-sm font-semibold text-slate-700">
-                                Image URL
-                            </label>
-                            <input id="img-plant" name="plantImg" type="text"
-                                placeholder="e.g. https://example.com/image.jpg"
+                            <input id="plant-name" name="nom" type="text" placeholder="e.g. Monstera Deliciosa " value="<?= htmlspecialchars($valeurs['nom']) ?>"
                                 class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10">
                         </div>
 
@@ -66,29 +98,14 @@ require  __DIR__ . "/includes/header.php";
                             <label for="plant-category" class="mb-2 block text-sm font-semibold text-slate-700">
                                 Category <span class="text-rose-500">*</span>
                             </label>
-                            <select id="plant-category" name="category"
+                            <select id="plant-category" name="idCategorie" 
                                 class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10">
                                 <option value="">Select category</option>
-                                <option value="indoor">Indoor</option>
-                                <option value="outdoor">Outdoor</option>
-                                <option value="Aromatique">Aromatique</option>
-                                <option value="flower">Flower</option>
-                            </select>
-                        </div>
-
-                        <!-- Exposure -->
-                        <div>
-                            <p class="error-message"></p>
-                            <label for="plant-exposure" class="mb-2 block text-sm font-semibold text-slate-700">
-                                Sun exposure <span class="text-rose-500">*</span>
-                            </label>
-                            <select id="plant-exposure" name="exposure"
-                                class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10">
-                                <option value="">Select exposure</option>
-                                <option value="succulente">Succulente</option>
-                                <option value="Mi-ombre">Mi-ombre</option>
-                                <option value="indirect-light">Indirect light</option>
-                                <option value="shade">Shade</option>
+                                <?php foreach ($categories as $ct): ?>
+                                <option value="<?= htmlspecialchars((string)$ct['id_categorie']) ?>">
+                                <?= htmlspecialchars($ct['nom'], ENT_QUOTES , 'UTF-8') ?>
+                                </option>
+                                <?php endforeach; ?>
                             </select>
                         </div>
 
@@ -98,7 +115,8 @@ require  __DIR__ . "/includes/header.php";
                             <label for="plant-quantity" class="mb-2 block text-sm font-semibold text-slate-700">
                                 Quantity <span class="text-rose-500">*</span>
                             </label>
-                            <input id="plant-quantity" name="quantity" type="number" min="0" placeholder="e.g. 25"
+                            <input id="plant-quantity" name="stock" type="number" min="0" placeholder="e.g. 25" min="0"
+                                value="<?= htmlspecialchars($valeurs['stock']) ?>"
                                 class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-600/10">
 
                         </div>
@@ -109,8 +127,8 @@ require  __DIR__ . "/includes/header.php";
                             <label for="plant-price" class="mb-2 block text-sm font-semibold text-slate-700">
                                 Unit price (DH) <span class="text-rose-500">*</span>
                             </label>
-                            <input id="plant-price" name="unitPrice" type="number" min="0" step="0.01"
-                                placeholder="e.g. 45.00"
+                            <input id="plant-price" name="prixVente" type="number" min="0" step="0.01"
+                                placeholder="e.g. 45.00" value="<?= htmlspecialchars($valeurs['prixVente']) ?>"
                                 class="w-full bg-white px-4 py-3 text-sm outline-none placeholder:text-slate-400">
                             <span
                                 class="flex items-center border-l border-slate-200 bg-slate-50 px-4 text-sm font-medium text-slate-500">
@@ -128,10 +146,7 @@ require  __DIR__ . "/includes/header.php";
 
                         <button type="submit"
                             class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800">
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M12 5v14M5 12h14" />
-                            </svg>
-                            Save plant
+                            Add plant
                         </button>
                     </div>
                 </form>
