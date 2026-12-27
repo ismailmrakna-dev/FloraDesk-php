@@ -8,6 +8,8 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/src/plantsData.php';
 require_once "src/categorieData.php";
 $plants = getAllPlants($pdo);
+$stat1 = refBoard($pdo);
+$stat2 = chiffBoard($pdo);
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -25,7 +27,7 @@ require_once __DIR__ . '/includes/header.php';
                                 <p class="text-sm font-medium text-slate-500">Plant references</p>
                                 <p id="stats-references"
                                     class="mt-3 font-['Manrope'] text-3xl font-extrabold tracking-tight text-slate-900">
-                                    24
+                                    <?= htmlspecialchars($stat1['references'])?>
                                 </p>
                             </div>
                             <div
@@ -54,7 +56,7 @@ require_once __DIR__ . '/includes/header.php';
                                 <p class="text-sm font-medium text-slate-500">Total quantity</p>
                                 <p id="stats-quantity"
                                     class="mt-3 font-['Manrope'] text-3xl font-extrabold tracking-tight text-slate-900">
-                                    1,248
+                                    <?= htmlspecialchars($stat1['stock']-$stat2['totalQuantite'])?>
                                 </p><span class="text-base font-semibold text-slate-400">units</span>
                             </div>
                             <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
@@ -81,7 +83,7 @@ require_once __DIR__ . '/includes/header.php';
                                 <p class="text-sm font-medium text-slate-500">Estimated stock value</p>
                                 <p id="stats-chiffres"
                                     class="mt-3 font-['Manrope'] text-3xl font-extrabold tracking-tight text-slate-900">
-                                    18,450
+                                    <?= htmlspecialchars($stat2['totalChiffre'])?>
                                 </p><span class="text-base font-semibold text-slate-400">DH</span>
                             </div>
                             <div

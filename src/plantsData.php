@@ -64,18 +64,19 @@ function deletePlant(PDO $pdo, int $id): bool
 
     return $stmt->execute(['id' => $id]);
 }
-// function emailExists(PDO $pdo, string $email, ?int $excludeId = null): bool
-// {
-//     $sql = 'SELECT COUNT(*) FROM  WHERE email = :';
-//     $params = ['email' => $email];
+function refBoard(PDO $pdo): array
+{
+    $sql = 'SELECT COUNT(*) AS "references" ,
+            COALESCE(SUM(stock)) as "stock"
+            FROM plante';
+    return $pdo->query($sql)->fetch();
+}
 
-//     if ($excludeId !== null) {
-//         $sql .= ' AND id != :id';
-//         $params['id'] = $excludeId;
-//     }
-
-//     $stmt = $pdo->prepare($sql);
-//     $stmt->execute($params);
-//     return (int) $stmt->fetchColumn() > 0;
-// }
+function chiffBoard(PDO $pdo): array
+{
+    $sql = 'SELECT COALESCE(SUM(quantite * prix_unitaire), 0) AS "totalChiffre",
+            COALESCE(SUM(quantite)) AS "totalQuantite" 
+            FROM ligne_commande';
+    return $pdo->query($sql)->fetch();
+}
 
