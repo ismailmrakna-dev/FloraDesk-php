@@ -185,3 +185,38 @@
                     </div>
                 </div>
             </header>
+            <!-- Dashboard content -->
+            <div class="mx-auto max-w-[1600px] space-y-8 px-5 py-8 sm:px-8">
+
+                <!-- Welcome -->
+                <section class="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+                    <div>
+                        <p class="mb-2 text-sm font-medium text-emerald-700">
+                            Your nursery at a glance
+                        </p>
+                        <h1 class="font-['Manrope'] text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+                            Good morning, Ismail <span aria-hidden="true">🌿</span>
+                        </h1>
+                        <p class="mt-2 text-sm text-slate-500">
+                            Here's what's happening in your nursery today.
+                        </p>
+                    </div>
+                <?php
+                // Affichage du message flash
+                if (!empty($_SESSION['message'])) {
+                $type = $_SESSION['message_type'] ?? 'success';
+                echo '<div class="alert alert-' . htmlspecialchars($type) . '">';
+                echo htmlspecialchars($_SESSION['message']);
+                echo '</div>';
+                unset($_SESSION['message'], $_SESSION['message_type']);
+                }
+                ?>
+
+                    <a href="#add-plant"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-emerald-900/10 transition hover:bg-emerald-800">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 5v14M5 12h14" />
+                        </svg>
+                        Add new plant
+                    </a>
+                </section>
